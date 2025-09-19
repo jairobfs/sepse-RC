@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Avançado: Sepse e Infecções da Corrente Sanguínea</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f7ff;
+            --neon-purple: #bd00ff;
+            --neon-pink: #ff00c8;
+            --neon-green: #00ff66;
+            --dark-bg: #0a0a1a;
+            --darker-bg: #050510;
+            --card-bg: rgba(15, 15, 35, 0.8);
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: #e0e0ff;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(11, 12, 56, 0.7) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(66, 7, 90, 0.7) 0%, transparent 40%);
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 5px currentColor, 0 0 10px currentColor, 0 0 15px currentColor;
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue), inset 0 0 5px var(--neon-blue);
+            border: 1px solid rgba(0, 247, 255, 0.3);
+        }
+        
+        .neon-effect {
+            position: relative;
+        }
+        
+        .neon-effect::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: inherit;
+            box-shadow: 0 0 15px 2px var(--neon-blue), 0 0 25px 5px var(--neon-purple);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .neon-effect:hover::after {
+            opacity: 0.6;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: visible;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .section-title {
+            position: relative;
+            padding-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 3px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            border-radius: 2px;
+        }
+        
+        .interactive-text {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 1px dotted var(--neon-blue);
+            transition: all 0.3s ease;
+            z-index: 50;
+        }
+        
+        .interactive-text:hover {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue);
+        }
+        
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: fixed;
+            background-color: rgba(15, 25, 45, 0.98);
+            color: #fff;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            z-index: 10000;
+            width: 280px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 247, 255, 0.5);
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            word-wrap: break-word;
+            backdrop-filter: blur(10px);
+            pointer-events: none;
+        }
+        
+        .interactive-text:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 1.5rem;
+        }
+        
+        .patho-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 1.5rem 1rem;
+            border-radius: 0.75rem;
+            background: rgba(20, 20, 40, 0.6);
+            position: relative;
+            overflow: visible;
+        }
+        
+        .patho-step:hover {
+            transform: translateY(-8px);
+            background: rgba(30, 30, 60, 0.8);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .patho-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 5px var(--neon-blue));
+        }
+        
+        .patho-description {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+            background: linear-gradient(to bottom, rgba(15, 30, 60, 0.9), rgba(10, 20, 40, 0.9));
+            border-radius: 0.75rem;
+            padding: 0 1.5rem;
+            border-left: 3px solid var(--neon-blue);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .patho-description.active {
+            max-height: 500px;
+            padding: 2rem;
+        }
+        
+        .toggle-btn {
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            background: rgba(20, 20, 50, 0.7);
+            color: #a0a0cc;
+            border: 1px solid rgba(100, 100, 255, 0.3);
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            color: #ffffff;
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+        
+        .toggle-btn:not(.active):hover {
+            background: rgba(30, 30, 70, 0.9);
+            color: #ffffff;
+        }
+        
+        .nav-link {
+            position: relative;
+            padding: 0.5rem 1rem;
+            margin: 0 0.5rem;
+            color: #a0a0ee;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: #ffffff;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .svg-interactive {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .svg-interactive:hover {
+            filter: drop-shadow(0 0 8px var(--neon-blue));
+        }
+        
+        .info-panel {
+            background: rgba(20, 20, 40, 0.95);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            border-left: 3px solid var(--neon-blue);
+            display: none;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            width: 100%;
+        }
+        
+        .info-panel.active {
+            display: block;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            margin-right: 0.75rem;
+            flex-shrink: 0;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+        
+        @keyframes glow {
+            0% { filter: drop-shadow(0 0 5px var(--neon-blue)); }
+            50% { filter: drop-shadow(0 0 15px var(--neon-blue)); }
+            100% { filter: drop-shadow(0 0 5px var(--neon-blue)); }
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        .pulse {
+            animation: pulse 3s infinite;
+        }
+        
+        .glow {
+            animation: glow 4s infinite;
+        }
+        
+        .float {
+            animation: float 5s infinite ease-in-out;
+        }
+        
+        footer {
+            background: linear-gradient(to top, rgba(10, 10, 20, 0.9), transparent);
+            border-top: 1px solid rgba(100, 100, 255, 0.2);
+        }
+        
+        .highlight-box {
+            background: rgba(30, 30, 60, 0.8);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(100, 100, 255, 0.4);
+            box-shadow: 0 0 15px rgba(0, 247, 255, 0.3);
+            position: relative;
+            z-index: 5;
+        }
+        
+        .caption {
+            font-size: 0.875rem;
+            color: #a0a0ee;
+            text-align: center;
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+        
+        .key-term {
+            color: var(--neon-blue);
+            font-weight: 600;
+            text-shadow: 0 0 5px rgba(0, 247, 255, 0.5);
+        }
+        
+        .interaction-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 14px;
+            color: var(--neon-blue);
+            animation: pulse 2s infinite;
+        }
+        
+        /* Media queries para responsividade */
+        @media (max-width: 768px) {
+            .tooltip {
+                width: 250px;
+                font-size: 0.8rem;
+                padding: 0.75rem 1rem;
+            }
+            
+            .patho-icon {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .chart-container {
+                height: 300px;
+            }
+            
+            .info-panel {
+                padding: 1rem;
+            }
+        }
+        
+        /* Garantir que todos os elementos interativos fiquem na frente */
+        .tooltip, .info-panel, .patho-description, .highlight-box {
+            transform: translateZ(0);
+        }
+    </style>
+</head>
+<body class="text-slate-200">
+
+    <header class="bg-[rgba(10,10,30,0.8)] backdrop-blur-lg sticky top-0 z-50 shadow-lg border-b border-[rgba(100,100,255,0.2)]">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl md:text-3xl font-bold neon-text" style="color: var(--neon-blue);">Guia Visual de Infectologia</h1>
+            <div class="flex">
+                <a href="#sepsis" class="nav-link">Sepse</a>
+                <a href="#endocarditis" class="nav-link">Endocardite</a>
+                <a href="#crbsi" class="nav-link">Infecção por Cateter</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section class="text-center mb-20 mt-8">
+            <h2 class="text-4xl md:text-5xl font-extrabold mb-6 section-title neon-text" style="color: var(--neon-blue);">Uma Jornada Visual pela Sepse</h2>
+            <p class="max-w-4xl mx-auto text-lg text-slate-300">
+                Explore visualmente as complexidades das infecções da corrente sanguínea. Navegue por ilustrações interativas e conteúdo cientificamente preciso para compreender a <span class="neon-text" style="color: var(--neon-green);">sepse</span>, a <span class="neon-text" style="color: var(--neon-pink);">endocardite infecciosa</span> e as <span class="neon-text" style="color: var(--neon-purple);">infecções associadas a cateteres</span>.
+            </p>
+        </section>
+
+        <section id="sepsis" class="mb-24">
+            <div class="card p-8 md:p-12 neon-effect">
+                <h3 class="text-3xl font-bold mb-8 neon-text" style="color: var(--neon-green);">A Cascata Inflamatória da Sepse</h3>
+                <p class="text-lg text-slate-300 mb-8">
+                    A <strong class="neon-text" style="color: var(--neon-green);">sepse</strong> representa uma <span class="interactive-text">resposta disfuncional do hospedeiro<span class="tooltip">Resposta imunológica excessiva e desregulada a uma infecção, levando a dano tecidual.</span></span> a uma infecção, resultando em <span class="interactive-text">disfunção orgânica com risco de vida<span class="tooltip">Comprometimento da função de órgãos como pulmões, kidneys e fígado.</span></span>. O <span class="interactive-text">choque séptico<span class="tooltip">Subconjunto da sepse com alterações circulatórias e metabólicas profundas.</span></span> ocorre quando hipotensão persistente reduz a perfusão tecidual apesar da ressuscitação volêmica adequada.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    <div class="patho-step" data-step="1">
+                        <svg class="patho-icon" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
+                            <path d="M30,40 Q50,20 70,40 T90,60 T70,80 T30,80 T10,60 T30,40" fill="none" stroke="var(--neon-purple)" stroke-width="2"/>
+                            <circle cx="35" cy="45" r="3" fill="var(--neon-green)" class="pulse"/>
+                            <circle cx="50" cy="35" r="3" fill="var(--neon-green)" class="pulse"/>
+                            <circle cx="65" cy="45" r="3" fill="var(--neon-green)" class="pulse"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2">Infecção e Invasão</h4>
+                        <p class="text-sm text-slate-400">Patógenos superam barreiras de defesa</p>
+                    </div>
+                    <div class="patho-step" data-step="2">
+                        <svg class="patho-icon" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
+                            <path d="M30,30 L70,30 L70,70 L30,70 Z" fill="none" stroke="var(--neon-pink)" stroke-width="2"/>
+                            <circle cx="40" cy="40" r="5" fill="var(--neon-pink)" class="glow"/>
+                            <path d="M40,40 L60,60" stroke="var(--neon-pink)" stroke-width="2"/>
+                            <circle cx="60" cy="60" r="5" fill="var(--neon-pink)" class="glow"/>
+                            <circle cx="50" cy="30" r="3" fill="var(--neon-blue)" class="float"/>
+                            <circle cx="30" cy="50" r="3" fill="var(--neon-blue)" class="float" style="animation-delay: 0.5s"/>
+                            <circle cx="70" cy="50" r="3" fill="var(--neon-blue)" class="float" style="animation-delay: 1s"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2">Resposta Imune Sistêmica</h4>
+                        <p class="text-sm text-slate-400">Liberação de mediadores inflamatórios</p>
+                    </div>
+                    <div class="patho-step" data-step="3">
+                        <svg class="patho-icon" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
+                            <path d="M20,50 Q35,30 50,50 Q65,30 80,50 Q65,70 50,50 Q35,70 20,50" fill="none" stroke="var(--neon-green)" stroke-width="2"/>
+                            <circle cx="25" cy="40" r="2" fill="var(--neon-blue)" class="pulse"/>
+                            <circle cx="40" cy="35" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 0.3s"/>
+                            <circle cx="60" cy="35" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 0.6s"/>
+                            <circle cx="75" cy="40" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 0.9s"/>
+                            <circle cx="30" cy="60" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 1.2s"/>
+                            <circle cx="50" cy="65" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 1.5s"/>
+                            <circle cx="70" cy="60" r="2" fill="var(--neon-blue)" class="pulse" style="animation-delay: 1.8s"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2">Disfunção Endotelial</h4>
+                        <p class="text-sm text-slate-400">Ativação da coagulação e formação de microtrombos</p>
+                    </div>
+                    <div class="patho-step" data-step="4">
+                        <svg class="patho-icon" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="var(--neon-blue)" stroke-width="2"/>
+                            <path d="M30,35 L70,35 L70,65 L30,65 Z" fill="none" stroke="var(--neon-purple)" stroke-width="2"/>
+                            <line x1="35" y1="40" x2="45" y2="40" stroke="var(--neon-pink)" stroke-width="2"/>
+                            <line x1="35" y1="50" x2="45" y2="50" stroke="var(--neon-pink)" stroke-width="2"/>
+                            <line x1="35" y1="60" x2="45" y2="60" stroke="var(--neon-pink)" stroke-width="2"/>
+                            <line x1="55" y1="40" x2="65" y2="40" stroke="var(--neon-pink)" stroke-width="2" stroke-dasharray="3"/>
+                            <line x1="55" y1="50" x2="65" y2="50" stroke="var(--neon-pink)" stroke-width="2" stroke-dasharray="3"/>
+                            <line x1="55" y1="60" x2="65" y2="60" stroke="var(--neon-pink)" stroke-width="2" stroke-dasharray="3"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2">Falência de Órgãos</h4>
+                        <p class="text-sm text-slate-400">Hipoperfusão e isquemia tecidual</p>
+                    </div>
+                </div>
+
+                <div id="patho-details-container" class="mt-8">
+                    <div id="details-1" class="patho-description">
+                        <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-blue);">1. Invasão Microbiana e Reconhecimento</h4>
+                        <p class="text-slate-300">A sepse inicia com a invasão de microrganismos patogênicos ou a disseminação de uma infecção localizada. Os <span class="interactive-text">padrões moleculares associados a patógenos (PAMPs)<span class="tooltip">Estruturas conservadas entre grupos de microrganismos, como lipopolissacarídeos (LPS) de bactérias Gram-negativas.</span></span> são reconhecidos pelos <span class="interactive-text">receptores de reconhecimento de padrões (PRRs)<span class="tooltip">Receptores presentes em células do sistema imune inato, como os receptores Toll-like (TLRs).</span></span> nas células do sistema imune, desencadeando a resposta inflamatória.</p>
+                    </div>
+                    <div id="details-2" class="patho-description">
+                        <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-blue);">2. Tempestade de Citocinas e Resposta Inflamatória</h4>
+                        <p class="text-slate-300">A ativação imunológica resulta na liberação massiva de mediadores pró-inflamatórios (TNF-α, IL-1, IL-6) e anti-inflamatórios. Essa <span class="interactive-text">tempestade de citocinas<span class="tooltip">Liberação desregulada e excessiva de mediadores inflamatórios na corrente sanguínea.</span></span> causes vasodilatação, aumento da permeabilidade vascular, ativação endotelial e da cascata de coagulação, levando à instabilidade hemodinâmica.</p>
+                    </div>
+                    <div id="details-3" class="patho-description">
+                        <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-blue);">3. Disfunção Microvascular e Coagulopatia</h4>
+                        <p class="text-slate-300">O endotélio vascular danificado expõe o fator tecidual, ativando a coagulação. Simultaneamente, ocorre depleção de anticoagulantes naturais e inibição da fibrinólise, resultando em <span class="interactive-text">coagulação intravascular disseminada (CID)<span class="tooltip">Condição trombótica caracterizada pela geração excessiva de trombina e formação de microtrombos.</span></span>. Os microtrombos obstruem a microcirculação, exacerbando a hipóxia tecidual.</p>
+                    </div>
+                    <div id="details-4" class="patho-description">
+                        <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-blue);">4. Disfunção Orgânica Múltipla</h4>
+                        <p class="text-slate-300">A hipoperfusão persistente, os danos mitocondriais e a disfunção metabólica levam à falência celular e apoptose. A disfunção orgânica progride de forma sequencial, geralmente iniciando com injúria renal aguda e síndrome do desconforto respiratório agudo, podendo evoluir para falência de múltiplos órgãos e morte.</p>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-green);">📊 Dados Epidemiológicos Relevantes</h4>
+                    <p class="text-slate-300">A sepse afeta aproximadamente <span class="key-term">49 milhões de pessoas</span> anualmente em todo o mundo, com cerca de <span class="key-term">11 milhões de mortes</span> relacionadas. A incidência tem aumentado nas últimas décadas, possivelmente devido ao envelhecimento populacional, maior prevalência de comorbidades e aumento de procedimentos invasivos.</p>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <h4 class="font-bold text-xl mb-6 neon-text" style="color: var(--neon-green);">Epidemiologia Microbiológica da Sepse</h4>
+                    <div class="flex justify-center space-x-4 mb-6">
+                        <button id="comm-btn" class="toggle-btn active">Ambiente Comunitário</button>
+                        <button id="hosp-btn" class="toggle-btn">Ambiente Hospitalar</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="sepsisEtiologyChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-4">*Dados baseados em estudos epidemiológicos recentes (Singer et al., 2016; Vincent et al., 2020)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="endocarditis" class="mb-24">
+            <div class="card p-8 md:p-12 neon-effect">
+                <h3 class="text-3xl font-bold mb-8 neon-text" style="color: var(--neon-pink);">Endocardite Infecciosa: Patogênese e Diagnóstico</h3>
+                <p class="text-lg text-slate-300 mb-8">
+                    A <strong class="neon-text" style="color: var(--neon-pink);">Endocardite Infecciosa (EI)</strong> é uma infecção do endocárdio, caracterizada pela formação de <span class="interactive-text">vegetações<span class="tooltip">Massa de plaquetas, fibrina, microorganismos e células inflamatórias aderidas ao endocárdio.</span></span>. Ocorre tipicamente em válvulas cardíacas, mas pode afectar qualquer superfície endocárdica. Requer alta suspeição clínica para diagnóstico precoce.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
+                    <div class="flex flex-col items-center">
+                        <h4 class="font-bold text-xl mb-4 neon-text" style="color: var(--neon-purple);">Patogênese da Endocardite</h4>
+                        <div class="relative w-full aspect-square">
+                            <svg viewBox="0 0 400 400" class="w-full h-full svg-interactive" id="endocarditis-svg">
+                                <defs>
+                                    <linearGradient id="valveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#4a00e0" />
+                                        <stop offset="100%" stop-color="#8e2de2" />
+                                    </linearGradient>
+                                    <pattern id="bacteriaPattern" patternUnits="userSpaceOnUse" width="20" height="20">
+                                        <circle cx="10" cy="10" r="2" fill="var(--neon-green)" opacity="0.7"/>
+                                    </pattern>
+                                </defs>
+                                
+                                <!-- Estrutura cardíaca -->
+                                <ellipse cx="200" cy="200" rx="120" ry="150" fill="rgba(40, 40, 80, 0.5)" stroke="rgba(100, 100, 200, 0.5)" stroke-width="2" id="heart-structure"/>
+                                
+                                <!-- Válvula cardíaca -->
+                                <path d="M150,150 Q200,120 250,150 Q200,180 150,150" fill="url(#valveGradient)" stroke="var(--neon-blue)" stroke-width="2" class="float" style="animation-duration: 4s" id="heart-valve"/>
+                                
+                                <!-- Vegetação em formação -->
+                                <g class="vegetation-group" id="vegetation">
+                                    <ellipse cx="200" cy="140" rx="40" ry="25" fill="rgba(200, 50, 50, 0.7)" stroke="rgba(255, 100, 100, 0.8)" stroke-width="1.5" class="pulse"/>
+                                    <circle cx="190" cy="135" r="3" fill="white"/>
+                                    <circle cx="210" cy="135" r="3" fill="white"/>
+                                    <circle cx="200" cy="145" r="3" fill="white"/>
+                                    
+                                    <!-- Bactérias na vegetação -->
+                                    <circle cx="185" cy="150" r="2" fill="var(--neon-green)" class="glow"/>
+                                    <circle cx="195" cy="145" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 0.5s"/>
+                                    <circle cx="205" cy="150" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 1s"/>
+                                    <circle cx="215" cy="145" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 1.5s"/>
+                                </g>
+                                
+                                <!-- Fluxo sanguíneo com bactérias -->
+                                <g class="blood-flow" id="blood-flow">
+                                    <circle cx="100" cy="200" r="3" fill="var(--neon-pink)" class="float"/>
+                                    <circle cx="120" cy="180" r="3" fill="var(--neon-pink)" class="float" style="animation-delay: 0.3s"/>
+                                    <circle cx="140" cy="190" r="3" fill="var(--neon-pink)" class="float" style="animation-delay: 0.6s"/>
+                                    <circle cx="260" cy="210" r="3" fill="var(--neon-pink)" class="float" style="animation-delay: 0.9s"/>
+                                    <circle cx="280" cy="190" r="3" fill="var(--neon-pink)" class="float" style="animation-delay: 1.2s"/>
+                                    <circle cx="300" cy="200" r="3" fill="var(--neon-pink)" class="float" style="animation-delay: 1.5s"/>
+                                    
+                                    <!-- Bactérias circulantes -->
+                                    <circle cx="110" cy="220" r="2" fill="var(--neon-green)" class="glow"/>
+                                    <circle cx="150" cy="230" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 0.7s"/>
+                                    <circle cx="250" cy="230" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 1.3s"/>
+                                    <circle cx="290" cy="220" r="2" fill="var(--neon-green)" class="glow" style="animation-delay: 1.8s"/>
+                                </g>
+                                
+                                <text x="200" y="350" text-anchor="middle" fill="#a0a0ee" font-size="14" id="interaction-text">Clique nos elementos para explorar</text>
+                            </svg>
+                            <div class="interaction-hint">Passe o mouse ou clique nos elementos</div>
+                        </div>
+                        <p class="caption">Figura 1: Representação esquemática da endocardite infecciosa com formação de vegetação valvar.</p>
+                        
+                        <div class="info-panel" id="svg-info">
+                            <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-blue);">Legenda Interativa</h5>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: rgba(100, 100, 200, 0.5);"></div>
+                                <span>Estrutura cardíaca</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: url(#valveGradient);"></div>
+                                <span>Válvula cardíaca</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: rgba(200, 50, 50, 0.7);"></div>
+                                <span>Vegetação infecciosa</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--neon-green);"></div>
+                                <span>Bactérias</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: var(--neon-pink);"></div>
+                                <span>Fluxo sanguíneo</span>
+                            </div>
+                        </div>
+                        
+                        <button id="toggle-info" class="mt-4 px-4 py-2 bg-indigo-700 hover:bg-indigo-600 rounded-md transition">Mostrar Legenda</button>
+                    </div>
+                    <div class="bg-gray-900 p-6 rounded-lg border border-gray-800">
+                        <h4 class="font-bold text-xl mb-4 neon-text" style="color: var(--neon-purple);">Critérios de Duke Modificados para EI</h4>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="card p-4">
+                                <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-green);">Critérios Maiores</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-300 space-y-2">
+                                    <li><span class="interactive-text">Hemoculturas positivas<span class="tooltip">Dois hemoculturas separadas com microrganismos típicos para EI (S. viridans, S. aureus, enterococos, etc.)</span></span> para microrganismos característicos</li>
+                                    <li><span class="interactive-text">Evidência de envolvimento endocárdico<span class="tooltip">Ecocardiograma com vegetação, abscesso, nova dehiscência de prótese valvar ou regurgitação valvar nova</span></span> por ecocardiografia</li>
+                                </ul>
+                            </div>
+                            <div class="card p-4">
+                                <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-blue);">Critérios Menores</h5>
+                                <ul class="list-disc list-inside mt-2 text-slate-300 space-y-2">
+                                    <li>Febre > 38°C</li>
+                                    <li><span class="interactive-text">Fenômenos vasculares<span class="tooltip">Embolias arteriais principais, aneurismas micóticos, hemorragias intracranianas, lesões de Janeway</span></span></li>
+                                    <li><span class="interactive-text">Fenômenos imunológicos<span class="tooltip">Glomerulonefrite, nódulos de Osler, manchas de Roth, fator reumatoide positivo</span></span></li>
+                                    <li>Evidência microbiológica não major (hemocultura positiva mas não satisfaz critério major)</li>
+                                </ul>
+                            </div>
+                            <div class="bg-purple-900 bg-opacity-30 p-4 rounded-lg">
+                                <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-pink);">Definição de Caso</h5>
+                                <p class="text-slate-300 text-sm">2 critérios major OU 1 major + 3 minor OU 5 critérios minor</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-pink);">💡 Importante</h4>
+                    <p class="text-slate-300">A endocardite infecciosa é uma condição grave com mortalidade entre <span class="key-term">20% a 30%</span>, mesmo com tratamento adequado. O diagnóstico precoce é crucial para melhorar os desfechos. Os critérios de Duke modificados possuem sensibilidade de aproximadamente <span class="key-term">80%</span> para o diagnóstico definitivo de EI.</p>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <h4 class="font-bold text-xl mb-6 neon-text" style="color: var(--neon-pink);">Distribuição de Agentes na Endocardite Infecciosa</h4>
+                    <div class="chart-container">
+                        <canvas id="eiAgentsChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-400 mt-4">*Dados baseados em registros multicêntricos contemporâneos (Habib et al., 2019)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="crbsi" class="mb-24">
+            <div class="card p-8 md:p-12 neon-effect">
+                <h3 class="text-3xl font-bold mb-8 neon-text" style="color: var(--neon-purple);">Infecção de Corrente Sanguínea Relacionada a Cateter</h3>
+                <p class="text-lg text-slate-300 mb-8">
+                    As <strong class="neon-text" style="color: var(--neon-purple);">Infecções de Corrente Sanguínea Relacionadas a Cateter (ICS-RC)</strong> representam uma complicação frequente e grave da terapia intravenosa. O diagnóstico precoce e a abordagem adequada são essenciais para reduzir a morbimortalidade.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+                    <div class="flex flex-col items-center text-center">
+                        <svg class="w-20 h-20 mb-4" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="tubeGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--neon-blue)" />
+                                    <stop offset="100%" stop-color="var(--neon-purple)" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="30" y="20" width="40" height="60" rx="5" fill="rgba(30, 30, 60, 0.5)" stroke="url(#tubeGradient)" stroke-width="2"/>
+                            <line x1="35" y1="25" x2="65" y2="25" stroke="var(--neon-green)" stroke-width="2"/>
+                            <line x1="35" y1="35" x2="65" y2="35" stroke="var(--neon-green)" stroke-width="2"/>
+                            <line x1="35" y1="45" x2="65" y2="45" stroke="var(--neon-green)" stroke-width="2"/>
+                            <line x1="35" y1="55" x2="65" y2="55" stroke="var(--neon-green)" stroke-width="2"/>
+                            <line x1="35" y1="65" x2="65" y2="65" stroke="var(--neon-green)" stroke-width="2"/>
+                            <line x1="35" y1="75" x2="65" y2="75" stroke="var(--neon-green)" stroke-width="2"/>
+                            
+                            <circle cx="50" cy="15" r="8" fill="rgba(30, 30, 60, 0.7)" stroke="url(#tubeGradient)" stroke-width="2"/>
+                            <circle cx="50" cy="15" r="3" fill="var(--neon-blue)" class="glow"/>
+                            
+                            <circle cx="30" cy="85" r="2" fill="var(--neon-green)" class="pulse"/>
+                            <circle cx="40" cy="80" r="2" fill="var(--neon-green)" class="pulse" style="animation-delay: 0.3s"/>
+                            <circle cx="50" cy="85" r="2" fill="var(--neon-green)" class="pulse" style="animation-delay: 0.6s"/>
+                            <circle cx="60" cy="80" r="2" fill="var(--neon-green)" class="pulse" style="animation-delay: 0.9s"/>
+                            <circle cx="70" cy="85" r="2" fill="var(--neon-green)" class="pulse" style="animation-delay: 1.2s"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-blue);">Mecanismos de Colonização</h4>
+                        <p class="text-sm text-slate-400">Migração cutânea, contaminação do conector, hematogênica ou infusão de fluidos contaminados</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <svg class="w-20 h-20 mb-4" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="cultureGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--neon-pink)" />
+                                    <stop offset="100%" stop-color="var(--neon-blue)" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="20" y="30" width="60" height="40" rx="5" fill="rgba(30, 30, 60, 0.5)" stroke="url(#cultureGradient)" stroke-width="2"/>
+                            
+                            <circle cx="35" cy="40" r="4" fill="var(--neon-green)" class="glow"/>
+                            <circle cx="45" cy="50" r="4" fill="var(--neon-green)" class="glow" style="animation-delay: 0.5s"/>
+                            <circle cx="55" cy="45" r="4" fill="var(--neon-green)" class="glow" style="animation-delay: 1s"/>
+                            <circle cx="40" cy="60" r="4" fill="var(--neon-green)" class="glow" style="animation-delay: 1.5s"/>
+                            <circle cx="60" cy="55" r="4" fill="var(--neon-green)" class="glow" style="animation-delay: 2s"/>
+                            
+                            <text x="50" y="25" text-anchor="middle" fill="var(--neon-blue)" font-size="8">Cateter</text>
+                            <text x="50" y="85" text-anchor="middle" fill="var(--neon-pink)" font-size="8">Periférica</text>
+                            
+                            <line x1="50" y1="30" x2="50" y2="70" stroke="rgba(100, 100, 200, 0.5)" stroke-width="1" stroke-dasharray="3"/>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-blue);">Diagnóstico Microbiológico</h4>
+                        <p class="text-sm text-slate-400">Cultura quantitativa ou diferencial de tempo de positividade entre cateter e sangue periférico</p>
+                    </div>
+                    <div class="flex flex-col items-center text-center">
+                        <svg class="w-20 h-20 mb-4" viewBox="0 0 100 100">
+                            <defs>
+                                <linearGradient id="decisionGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="var(--neon-green)" />
+                                    <stop offset="100%" stop-color="var(--neon-purple)" />
+                                </linearGradient>
+                            </defs>
+                            
+                            <path d="M50,20 L80,50 L50,80 L20,50 Z" fill="rgba(30, 30, 60, 0.5)" stroke="url(#decisionGradient)" stroke-width="2"/>
+                            
+                            <path d="M50,30 L65,50 L50,70 L35,50 Z" fill="rgba(50, 50, 80, 0.3)" stroke="var(--neon-blue)" stroke-width="1"/>
+                            
+                            <circle cx="50" cy="35" r="2" fill="var(--neon-pink)" class="pulse"/>
+                            <circle cx="60" cy="45" r="2" fill="var(--neon-pink)" class="pulse" style="animation-delay: 0.3s"/>
+                            <circle cx="50" cy="65" r="2" fill="var(--neon-pink)" class="pulse" style="animation-delay: 0.6s"/>
+                            <circle cx="40" cy="45" r="2" fill="var(--neon-pink)" class="pulse" style="animation-delay: 0.9s"/>
+                            
+                            <text x="50" y="50" text-anchor="middle" fill="var(--neon-blue)" font-size="6" font-weight="bold">?</text>
+                        </svg>
+                        <h4 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-blue);">Abordagem Terapêutica</h4>
+                        <p class="text-sm text-slate-400">Antibioticoterapia dirigida e decisão sobre remoção do cateter baseada no patógeno e complicações</p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-900 p-6 rounded-lg border border-gray-800 mt-8">
+                    <h4 class="font-bold text-xl mb-4 neon-text" style="color: var(--neon-purple);">Critérios Diagnósticos para ICS-RC</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-green);">Diagnóstico com Remoção do Cateter</h5>
+                            <ul class="list-disc list-inside text-slate-300 space-y-2 text-sm">
+                                <li>Cultura da ponta do cateter com ≥15 UFC (método de Maki)</li>
+                                <li>Hemodinamismo idêntico entre sangue do cateter và periférico</li>
+                                <li>Cultura quantitativa com razão ≥3:1 (cateter:periférico)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h5 class="font-semibold text-lg mb-2 neon-text" style="color: var(--neon-green);">Diagnóstico sem Remoção do Cateter</h5>
+                            <ul class="list-disc list-inside text-slate-300 space-y-2 text-sm">
+                                <li>Diferencial de tempo de positividade (≥2 horas mais rápido no cateter)</li>
+                                <li>Hemodinamismo simultâneo com contagem diferencial</li>
+                                <li>Cultura quantitativa pareada com amostra periférica</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="highlight-box mt-8">
+                    <h4 class="font-bold text-lg mb-2 neon-text" style="color: var(--neon-purple);">🩺 Prevenção</h4>
+                    <p class="text-slate-300">As estratégias de prevenção de ICS-RC incluem: <span class="key-term">higiene das mãos</span>, uso de <span class="key-term">barreira máxima de esterilidade</span> durante a inserção, <span class="key-term">preparação adequada da pele</span> com clorexidina, <span class="key-term">avaliação diária da necessidade do cateter</span> e remoção precoce quando não mais necessário.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-8 text-center text-slate-400 mt-16">
+        <p>Desenvolvido para fins educacionais - Baseado nas diretrizes da Surviving Sepsis Campaign 2021, ESC 2015 e IDSA 2009</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dados atualizados com informações mais precisas
+            const sepsisAgentsData = {
+                community: {
+                    labels: ['E. coli', 'S. pneumoniae', 'S. aureus', 'Klebsiella spp.', 'Outros Gram-negativos', 'Outros'],
+                    values: [28, 20, 15, 12, 10, 15],
+                    title: 'Agentes da Sepse de Origem Comunitária'
+                },
+                hospital: {
+                    labels: ['S. aureus', 'E. coli', 'Klebsiella spp.', 'P. aeruginosa', 'Enterococcus spp.', 'Candida spp.', 'Outros'],
+                    values: [25, 18, 15, 12, 10, 8, 12],
+                    title: 'Agentes da Sepse de Origem Hospitalar'
+                }
+            };
+
+            const commBtn = document.getElementById('comm-btn');
+            const hospBtn = document.getElementById('hosp-btn');
+            const sepsisCtx = document.getElementById('sepsisEtiologyChart').getContext('2d');
+            
+            // Configuração do gráfico de sepse
+            const sepsisChart = new Chart(sepsisCtx, {
+                type: 'bar',
+                data: {
+                    labels: sepsisAgentsData.community.labels,
+                    datasets: [{
+                        label: 'Prevalência (%)',
+                        data: sepsisAgentsData.community.values,
+                        backgroundColor: [
+                            'rgba(0, 247, 255, 0.7)',
+                            'rgba(189, 0, 255, 0.7)',
+                            'rgba(255, 0, 200, 0.7)',
+                            'rgba(0, 255, 102, 0.7)',
+                            'rgba(100, 100, 255, 0.7)',
+                            'rgba(150, 150, 200, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 247, 255, 1)',
+                            'rgba(189, 0, 255, 1)',
+                            'rgba(255, 0, 200, 1)',
+                            'rgba(0, 255, 102, 1)',
+                            'rgba(100, 100, 255, 1)',
+                            'rgba(150, 150, 200, 1)'
+                        ],
+                        borderWidth: 1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                color: '#e0e0ff',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: sepsisAgentsData.community.title,
+                            font: { size: 18, weight: 'bold' },
+                            color: '#e0e0ff'
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 25, 45, 0.95)',
+                            titleColor: '#00f7ff',
+                            bodyColor: '#e0e0ff',
+                            borderColor: 'rgba(0, 247, 255, 0.5)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                color: '#a0a0ee',
+                                font: { size: 11, weight: '600' }
+                            },
+                            grid: {
+                                color: 'rgba(100, 100, 150, 0.2)'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 35,
+                            ticks: {
+                                callback: function(value) { return value + '%'; },
+                                color: '#a0a0ee',
+                                font: { size: 12 }
+                            },
+                            grid: {
+                                color: 'rgba(100, 100, 150, 0.2)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Alternar entre dados comunitários e hospitalares
+            commBtn.addEventListener('click', () => {
+                sepsisChart.data.labels = sepsisAgentsData.community.labels;
+                sepsisChart.data.datasets[0].data = sepsisAgentsData.community.values;
+                sepsisChart.options.plugins.title.text = sepsisAgentsData.community.title;
+                sepsisChart.update();
+                commBtn.classList.add('active');
+                hospBtn.classList.remove('active');
+            });
+
+            hospBtn.addEventListener('click', () => {
+                sepsisChart.data.labels = sepsisAgentsData.hospital.labels;
+                sepsisChart.data.datasets[0].data = sepsisAgentsData.hospital.values;
+                sepsisChart.options.plugins.title.text = sepsisAgentsData.hospital.title;
+                sepsisChart.update();
+                hospBtn.classList.add('active');
+                commBtn.classList.remove('active');
+            });
+
+            // Configuração do gráfico de endocardite
+            const eiCtx = document.getElementById('eiAgentsChart').getContext('2d');
+            const eiChart = new Chart(eiCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Staphylococcus aureus', 'Staphylococcus coagulase-negativo', 'Enterococcus spp.', 'Streptococcus viridans', 'Streptococcus bovis', 'Fungos', 'Outros'],
+                    datasets: [{
+                        label: 'Prevalência (%)',
+                        data: [31, 17, 14, 12, 8, 5, 13],
+                        backgroundColor: [
+                            'rgba(0, 247, 255, 0.8)',
+                            'rgba(189, 0, 255, 0.8)',
+                            'rgba(255, 0, 200, 0.8)',
+                            'rgba(0, 255, 102, 0.8)',
+                            'rgba(100, 100, 255, 0.8)',
+                            'rgba(255, 150, 0, 0.8)',
+                            'rgba(150, 150, 200, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(0, 247, 255, 1)',
+                            'rgba(189, 0, 255, 1)',
+                            'rgba(255, 0, 200, 1)',
+                            'rgba(0, 255, 102, 1)',
+                            'rgba(100, 100, 255, 1)',
+                            'rgba(255, 150, 0, 1)',
+                            'rgba(150, 150, 200, 1)'
+                        ],
+                        borderWidth: 1,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#e0e0ff',
+                                font: {
+                                    size: 12
+                                },
+                                padding: 15
+                            }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição de Agentes na Endocardite Infecciosa',
+                            font: { size: 18, weight: 'bold' },
+                            color: '#e0e0ff'
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 25, 45, 0.95)',
+                            titleColor: '#bd00ff',
+                            bodyColor: '#e0e0ff',
+                            borderColor: 'rgba(189, 0, 255, 0.5)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return ` ${context.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Interatividade dos passos da fisiopatologia
+            const pathoSteps = document.querySelectorAll('.patho-step');
+            const pathoDescriptions = document.querySelectorAll('.patho-description');
+            
+            pathoSteps.forEach(step => {
+                step.addEventListener('click', () => {
+                    const stepNumber = step.dataset.step;
+                    const targetDescription = document.getElementById('details-' + stepNumber);
+
+                    const isActive = targetDescription.classList.contains('active');
+                    
+                    // Fecha todas as descrições
+                    pathoDescriptions.forEach(desc => {
+                        desc.classList.remove('active');
+                    });
+                    
+                    // Abre a descrição clicada se não estava ativa
+                    if (!isActive) {
+                        targetDescription.classList.add('active');
+                    }
+                });
+            });
+
+            // Interatividade com a ilustração da endocardite
+            const vegetationGroup = document.querySelector('.vegetation-group');
+            const bloodFlow = document.querySelector('.blood-flow');
+            const heartValve = document.getElementById('heart-valve');
+            const heartStructure = document.getElementById('heart-structure');
+            const interactionText = document.getElementById('interaction-text');
+            const infoPanel = document.getElementById('svg-info');
+            const toggleInfoBtn = document.getElementById('toggle-info');
+            
+            // Função para atualizar o texto de interação
+            function updateInteractionText(text) {
+                interactionText.textContent = text;
+            }
+            
+            // Adicionar eventos de mouse aos elementos do SVG
+            if (vegetationGroup) {
+                vegetationGroup.addEventListener('mouseenter', () => {
+                    vegetationGroup.style.filter = 'drop-shadow(0 0 8px var(--neon-pink))';
+                    updateInteractionText('Vegetação infecciosa - Massa de plaquetas, fibrina e bactérias');
+                });
+                
+                vegetationGroup.addEventListener('mouseleave', () => {
+                    vegetationGroup.style.filter = 'none';
+                    updateInteractionText('Clique nos elementos para explorar');
+                });
+                
+                vegetationGroup.addEventListener('click', () => {
+                    updateInteractionText('Vegetação: Foco infeccioso que pode liberar êmbolos sépticos');
+                });
+            }
+            
+            if (bloodFlow) {
+                bloodFlow.addEventListener('mouseenter', () => {
+                    bloodFlow.style.filter = 'drop-shadow(0 0 5px var(--neon-blue))';
+                    updateInteractionText('Fluxo sanguíneo - Transporte de bactérias para o endocárdio');
+                });
+                
+                bloodFlow.addEventListener('mouseleave', () => {
+                    bloodFlow.style.filter = 'none';
+                    updateInteractionText('Clique nos elementos para explorar');
+                });
+                
+                bloodFlow.addEventListener('click', () => {
+                    updateInteractionText('Bacteremia: Presença de bactérias na corrente sanguínea');
+                });
+            }
+            
+            if (heartValve) {
+                heartValve.addEventListener('mouseenter', () => {
+                    heartValve.style.filter = 'drop-shadow(0 0 5px var(--neon-green))';
+                    updateInteractionText('Válvula cardíaca - Sítio mais comum de formação de vegetações');
+                });
+                
+                heartValve.addEventListener('mouseleave', () => {
+                    heartValve.style.filter = 'none';
+                    updateInteractionText('Clique nos elementos para explorar');
+                });
+                
+                heartValve.addEventListener('click', () => {
+                    updateInteractionText('Endotélio valvar danificado facilita a adesão de plaquetas e bactérias');
+                });
+            }
+            
+            if (heartStructure) {
+                heartStructure.addEventListener('mouseenter', () => {
+                    heartStructure.style.filter = 'drop-shadow(0 0 5px var(--neon-blue))';
+                    updateInteractionText('Estrutura cardíaca - Áreas susceptíveis à colonização bacteriana');
+                });
+                
+                heartStructure.addEventListener('mouseleave', () => {
+                    heartStructure.style.filter = 'none';
+                    updateInteractionText('Clique nos elementos para explorar');
+                });
+            }
+            
+            // Botão para mostrar/ocultar a legenda
+            if (toggleInfoBtn) {
+                toggleInfoBtn.addEventListener('click', () => {
+                    infoPanel.classList.toggle('active');
+                    toggleInfoBtn.textContent = infoPanel.classList.contains('active') ? 'Ocultar Legenda' : 'Mostrar Legenda';
+                });
+            }
+
+            // Posicionamento inteligente dos tooltips
+            document.querySelectorAll('.interactive-text').forEach(el => {
+                el.addEventListener('mouseover', function(e) {
+                    const tooltip = this.querySelector('.tooltip');
+                    if (tooltip) {
+                        const rect = this.getBoundingClientRect();
+                        const tooltipHeight = tooltip.offsetHeight;
+                        const tooltipWidth = tooltip.offsetWidth;
+                        
+                        // Posição horizontal centralizada
+                        let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+                        
+                        // Posição vertical acima do elemento
+                        let top = rect.top - tooltipHeight - 10;
+                        
+                        // Se o tooltip sair pela parte superior da tela
+                        if (top < 10) {
+                            top = rect.bottom + 10;
+                        }
+                        
+                        // Se o tooltip sair pela direita
+                        if (left + tooltipWidth > window.innerWidth - 10) {
+                            left = window.innerWidth - tooltipWidth - 10;
+                        }
+                        
+                        // Se o tooltip sair pela esquerda
+                        if (left < 10) {
+                            left = 10;
+                        }
+                        
+                        tooltip.style.left = left + 'px';
+                        tooltip.style.top = top + 'px';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
